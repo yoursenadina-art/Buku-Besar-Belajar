@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buku Besar Belajar</title>
+<meta name="theme-color" content="#183828">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Belajar">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #F1F5EC;
+  --paper-2: #E6EEDF;
+  --rule: #C8D8C1;
+  --ink: #1E2B47;
+  --pencil: #5F6B5C;
+  --red: #B3261E;
+  --tick: #2D6A3E;
+  --band: #183828;
+  --band-ink: #EEF4E8;
+  --serif: "Young Serif", Georgia, serif;
+  --sans: "Atkinson Hyperlegible", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #111A14;
+    --paper-2: #18241C;
+    --rule: #263A2D;
+    --ink: #DCE7DD;
+    --pencil: #93A096;
+    --red: #F08A80;
+    --tick: #86C997;
+    --band: #0B140E;
+    --band-ink: #DCE7DD;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+button, input, textarea { font: inherit; color: inherit; }
+a { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--tick); outline-offset: 2px; }
+
+/* Masthead */
+.masthead {
+  background: var(--band);
+  color: var(--band-ink);
+  padding: calc(env(safe-area-inset-top) + 20px) 20px 18px;
+}
+.wrap { max-width: 560px; margin: 0 auto; }
+.masthead h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 0 0 4px;
+}
+.masthead .sub { margin: 0 0 16px; opacity: .8; font-size: 15px; }
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+}
+.wk {
+  aspect-ratio: 1 / 1.25;
+  border: 1px solid rgba(238,244,232,.25);
+  background: transparent;
+  color: var(--band-ink);
+  border-radius: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+.wk.done { background: rgba(238,244,232,.16); }
+.wk.done::after {
+  content: "";
+  position: absolute; left: 50%; bottom: 4px;
+  width: 8px; height: 4px; margin-left: -4px;
+  border-left: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.wk.now { border-color: var(--band-ink); border-width: 2px; }
+.wk.view { background: var(--band-ink); color: var(--band); }
+.months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; font-size: 12px; opacity: .7; }
+
+main { padding: 0 20px 40px; }
+section { margin-top: 32px; }
+h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+.muted { color: var(--pencil); font-size: 15px; }
+
+/* Log session */
+.log { background: var(--paper-2); border-radius: 10px; padding: 18px; margin-top: 20px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
+.chip {
+  flex: 1 1 0; min-width: 64px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.field { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row .field { flex: 1; }
+.date-field { max-width: 170px; }
+.primary {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--tick);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.toast { min-height: 22px; margin-top: 8px; font-size: 15px; color: var(--tick); }
+
+/* Week plan */
+.phase { margin: 0 0 4px; color: var(--pencil); font-size: 15px; }
+.tasks { list-style: none; margin: 0; padding: 0; }
+.task {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.box {
+  flex: none;
+  width: 26px; height: 26px; margin-top: 1px;
+  border: 1.5px solid var(--pencil);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  display: grid; place-items: center;
+  padding: 0;
+}
+.box svg { width: 18px; height: 18px; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .15s; }
+.task.is-done .box { border-color: var(--tick); }
+.task.is-done .box svg { opacity: 1; transform: scale(1); }
+.task.is-done .label { color: var(--pencil); text-decoration: line-through; text-decoration-color: var(--rule); }
+.label { flex: 1; cursor: pointer; }
+.tag { display: inline-block; margin-left: 6px; font-size: 13px; color: var(--tick); border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; vertical-align: 1px; }
+.count { margin-top: 10px; }
+.res { margin-top: 18px; }
+.res h3 { font-size: 15px; margin: 0 0 6px; color: var(--pencil); font-weight: 400; }
+.res a { display: block; padding: 6px 0; }
+
+/* Ledger */
+.ledger {
+  position: relative;
+  border-left: 2px solid var(--red);
+  padding-left: 14px;
+}
+.ledger table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ledger th { text-align: left; font-weight: 400; color: var(--pencil); font-size: 14px; padding: 0 0 6px; }
+.ledger td { height: 44px; vertical-align: middle; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); }
+.ledger tr.total td { border-bottom: 0; }
+.ledger td.num, .ledger th.num { text-align: right; padding-right: 0; white-space: nowrap; }
+.ledger td.when { white-space: nowrap; color: var(--pencil); font-size: 15px; width: 1%; }
+.ledger td.note { overflow-wrap: anywhere; }
+.del { border: 0; background: none; color: var(--pencil); cursor: pointer; padding: 4px 6px; font-size: 18px; line-height: 1; }
+.total td { font-weight: 700; }
+.total .amt { border-bottom: 4px double var(--red); padding-bottom: 2px; color: var(--red); }
+.balance { margin-top: 14px; font-size: 16px; }
+.balance .short { color: var(--red); }
+.balance .ok { color: var(--tick); }
+.empty { padding: 10px 0 4px; color: var(--pencil); }
+
+/* Summary */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--paper-2); border-radius: 10px; padding: 12px; }
+.stat b { display: block; font-family: var(--serif); font-weight: 400; font-size: 24px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 14px; color: var(--pencil); }
+.certs { list-style: none; padding: 0; margin: 14px 0 0; }
+.certs li { padding: 8px 0; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 10px; }
+.certs .yes { color: var(--tick); }
+.certs .no { color: var(--pencil); }
+
+/* Settings */
+details { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 14px; }
+summary { cursor: pointer; font-family: var(--serif); font-size: 20px; }
+.set { margin-top: 14px; }
+.set label { display: block; margin-bottom: 6px; }
+.ghost { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper-2); cursor: pointer; }
+.danger { color: var(--red); }
+textarea.field { min-height: 90px; resize: vertical; font-size: 13px; }
+.warn { background: var(--paper-2); border-left: 3px solid var(--red); padding: 10px 12px; font-size: 15px; margin-top: 16px; display: none; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Buku Besar Belajar</h1>
+    <p class="sub" id="sub"></p>
+    <div class="weeks" id="weeks" aria-label="Pilih minggu"></div>
+    <div class="months"><span>Bulan 1</span><span>Bulan 2</span><span>Bulan 3</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="warn" id="storeWarn">Data belum bisa disimpan permanen di sini. Buka lewat alamat Vercel kamu supaya catatan tersimpan.</div>
+
+  <div class="log">
+    <h2>Catat sesi malam ini</h2>
+    <div class="row">
+      <input type="date" class="field date-field" id="logDate" aria-label="Tanggal sesi">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Lama belajar"></div>
+    <input type="text" class="field" id="logNote" placeholder="Apa yang dipelajari? (opsional)" maxlength="120">
+    <button class="primary" id="logBtn">Catat sesi</button>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <section id="plan">
+    <p class="phase" id="phase"></p>
+    <h2 id="weekTitle"></h2>
+    <ul class="tasks" id="tasks"></ul>
+    <p class="muted count" id="taskCount"></p>
+    <div class="res" id="res"></div>
+  </section>
+
+  <section>
+    <h2 id="ledgerTitle">Jurnal jam minggu ini</h2>
+    <div class="ledger" id="ledger"></div>
+    <p class="balance" id="balance"></p>
+  </section>
+
+  <section>
+    <h2>Saldo keseluruhan</h2>
+    <div class="stats" id="stats"></div>
+    <ul class="certs" id="certs"></ul>
+  </section>
+
+  <details>
+    <summary>Pengaturan dan cadangan data</summary>
+    <div class="set">
+      <label for="startDate">Tanggal mulai belajar (Minggu 1)</label>
+      <input type="date" class="field date-field" id="startDate">
+    </div>
+    <div class="set">
+      <label for="target">Target jam per minggu</label>
+      <input type="number" class="field date-field" id="target" min="1" max="40" step="0.5" inputmode="decimal">
+    </div>
+    <div class="set">
+      <p class="muted">Data tersimpan di perangkat ini saja. Salin cadangan sesekali dan simpan di Notes, supaya aman kalau data browser terhapus.</p>
+      <button class="ghost" id="copyBtn">Salin cadangan</button>
+    </div>
+    <div class="set">
+      <label for="restore">Pulihkan dari cadangan</label>
+      <textarea class="field" id="restore" placeholder="Tempel teks cadangan di sini"></textarea>
+      <div style="margin-top:8px"><button class="ghost" id="restoreBtn">Pulihkan data</button></div>
+    </div>
+    <div class="set">
+      <button class="ghost danger" id="resetBtn">Hapus semua data</button>
+    </div>
+  </details>
+</main>
+
+<script>
+const PLAN = [
+  { phase: "Bulan 1: Dasar akuntansi dan Xero", title: "Dasar akuntansi, bagian 1",
+    tasks: [
+      ["Pahami persamaan akuntansi: aset = liabilitas + ekuitas", 0],
+      ["Pahami pendapatan, beban, debit dan kredit", 0],
+      ["Selesaikan kuis dasar di AccountingCoach", 0],
+      ["Buat glosarium 30 istilah akuntansi bahasa Inggris di Notes", 1]
+    ],
+    res: [["AccountingCoach (materi dasar gratis)", "https://www.accountingcoach.com/"]] },
+  { phase: "Bulan 1: Dasar akuntansi dan Xero", title: "Dasar akuntansi, bagian 2",
+    tasks: [
+      ["Pelajari jurnal, buku besar, dan neraca saldo", 0],
+      ["Pelajari laporan laba rugi, neraca, dan arus kas", 0],
+      ["Bukukan transaksi 1 bulan toko online fiktif di Google Sheets", 0],
+      ["Latihan Sheets: SUM, SUMIF, filter, pivot dasar", 1]
+    ],
+    res: [["AccountingCoach", "https://www.accountingcoach.com/"]] },
+  { phase: "Bulan 1: Dasar akuntansi dan Xero", title: "Xero, bagian 1",
+    tasks: [
+      ["Daftar akun Xero dan buka demo company (jangan pilih paket berbayar)", 0],
+      ["Pelajari chart of accounts, invoice, dan bills", 0],
+      ["Lakukan bank reconciliation pertama di demo company", 0],
+      ["Tulis 3 email klien dalam bahasa Inggris: minta dokumen, tanya transaksi", 1]
+    ],
+    res: [["Sertifikasi Xero (gratis)", "https://www.xero.com/id/certifications/"]] },
+  { phase: "Bulan 1: Dasar akuntansi dan Xero", title: "Xero, bagian 2",
+    tasks: [
+      ["Pelajari bank rules dan laporan di Xero", 0],
+      ["Buat checklist tutup buku bulanan versi kamu", 0],
+      ["Lulus Xero Level 1 (Associate)", 0, "xero"],
+      ["Susun SOP kerja dengan bantuan AI", 1]
+    ],
+    res: [["Sertifikasi Xero (gratis)", "https://www.xero.com/id/certifications/"]] },
+  { phase: "Bulan 2: Spesialisasi e-commerce", title: "Alur uang e-commerce",
+    tasks: [
+      ["Pahami payout Shopify: fee, refund, chargeback", 0],
+      ["Pahami settlement report Amazon", 0],
+      ["Bedakan penjualan kotor dan bersih", 0],
+      ["Pelajari contoh laporan payout asli", 1]
+    ],
+    res: [["Ecommerce Accounting Hub (A2X)", "https://www.a2xaccounting.com/ecommerce-accounting-hub"]] },
+  { phase: "Bulan 2: Spesialisasi e-commerce", title: "Persediaan dan HPP",
+    tasks: [
+      ["Pahami persediaan dan HPP (COGS)", 0],
+      ["Pahami landed cost (biaya sampai barang tiba)", 0],
+      ["Latihan hitung HPP di Google Sheets", 0],
+      ["Dengarkan 3 episode podcast atau YouTube e-commerce accounting", 1]
+    ],
+    res: [["Ecommerce Accounting Hub (A2X)", "https://www.a2xaccounting.com/ecommerce-accounting-hub"]] },
+  { phase: "Bulan 2: Spesialisasi e-commerce", title: "A2X dan pajak penjualan",
+    tasks: [
+      ["Selesaikan kursus sertifikasi A2X", 0, "a2x"],
+      ["Pelajari cara payout marketplace masuk ke Xero", 0],
+      ["Pahami konsep GST (Australia), VAT (UK), sales tax (US)", 0],
+      ["Ringkas perbedaan pajak 3 negara dalam 1 halaman", 1]
+    ],
+    res: [["Kursus sertifikasi A2X (gratis)", "https://a2x.teachable.com/"], ["Blog Link My Books", "https://linkmybooks.com/blog"]] },
+  { phase: "Bulan 2: Spesialisasi e-commerce", title: "QuickBooks Online",
+    tasks: [
+      ["Daftar QuickBooks Online Accountant (gratis)", 0],
+      ["Ikuti modul pelatihan ProAdvisor", 0],
+      ["Lulus sertifikasi QuickBooks Online", 0, "qbo"],
+      ["Rekam 1 video penjelasan layar dengan Screen Recording iPad", 1]
+    ],
+    res: [["QuickBooks ProAdvisor", "https://quickbooks.intuit.com/proadvisor"]] },
+  { phase: "Bulan 3: Portofolio dan klien", title: "Portofolio, bagian 1",
+    tasks: [
+      ["Rancang toko Shopify fiktif dengan transaksi 3 bulan", 0],
+      ["Bukukan lengkap di Xero demo company (selesaikan sebelum reset 28 hari)", 0],
+      ["Simpan laporan bulanan sebagai screenshot atau PDF", 0],
+      ["Rekam video walkthrough 3 menit", 1]
+    ],
+    res: [] },
+  { phase: "Bulan 3: Portofolio dan klien", title: "Portofolio, bagian 2",
+    tasks: [
+      ["Buat template checklist onboarding klien", 0],
+      ["Buat template laporan tutup buku bulanan", 0],
+      ["Buat financial snapshot 1 halaman dengan grafik Sheets", 0],
+      ["Latihan menjelaskan margin per produk", 1]
+    ],
+    res: [] },
+  { phase: "Bulan 3: Portofolio dan klien", title: "Profil profesional",
+    tasks: [
+      ["Siapkan LinkedIn dengan headline niche", 0],
+      ["Siapkan profil Upwork", 0],
+      ["Unggah 2 sampai 3 konten edukasi minggu ini", 0],
+      ["Rekam video perkenalan 60 detik dalam bahasa Inggris", 1],
+      ["Roleplay discovery call dengan Claude", 1]
+    ],
+    res: [] },
+  { phase: "Bulan 3: Portofolio dan klien", title: "Mencari klien",
+    tasks: [
+      ["Kumpulkan 20 firma akuntan kecil di Australia dan UK yang punya klien e-commerce", 0],
+      ["Kirim penawaran ke firma tersebut", 0],
+      ["Apply lowongan bookkeeping e-commerce di Upwork", 0],
+      ["Susun paket harga bulanan berdasarkan jumlah transaksi", 1]
+    ],
+    res: [] }
+];
+const CERTS = [["xero", "Xero Level 1"], ["a2x", "A2X"], ["qbo", "QuickBooks Online"]];
+const KEY = "bukubesar-v1";
+const DURS = [30, 60, 90, 120];
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tick)"/></svg>';
+
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => ymd(new Date());
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hrs = min => (min / 60).toLocaleString("id-ID", { maximumFractionDigits: 1 });
+
+let canStore = true;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { canStore = false; }
+  return null;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { canStore = false; document.getElementById("storeWarn").style.display = "block"; }
+}
+
+let state = load() || { start: today(), target: 12, sessions: [], done: {} };
+if (!state.target) state.target = 12;
+let view = null;
+let dur = 120;
+
+function weekOf(dateStr) {
+  const diff = Math.round((parse(dateStr) - parse(state.start)) / 86400000);
+  return Math.floor(diff / 7) + 1;
+}
+function currentWeek() { return Math.min(12, Math.max(1, weekOf(today()))); }
+function weekRange(w) {
+  const s = parse(state.start); s.setDate(s.getDate() + (w - 1) * 7);
+  const e = new Date(s); e.setDate(e.getDate() + 6);
+  return [s, e];
+}
+function weekDone(w) { return PLAN[w - 1].tasks.every((_, i) => state.done["w" + w + "t" + i]); }
+function fmtDate(d) { return d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" }); }
+
+function renderWeeks() {
+  const now = currentWeek();
+  const el = document.getElementById("weeks");
+  el.innerHTML = "";
+  for (let w = 1; w <= 12; w++) {
+    const b = document.createElement("button");
+    b.className = "wk" + (w === now ? " now" : "") + (w === view ? " view" : "") + (weekDone(w) ? " done" : "");
+    b.textContent = w;
+    b.setAttribute("aria-label", "Minggu " + w + (weekDone(w) ? ", selesai" : ""));
+    b.onclick = () => { view = w; render(); };
+    el.appendChild(b);
+  }
+  const before = weekOf(today()) < 1;
+  const after = weekOf(today()) > 12;
+  document.getElementById("sub").textContent = before
+    ? "Mulai " + fmtDate(parse(state.start))
+    : after ? "Rencana 12 minggu sudah lewat" : "Sekarang minggu " + now + " dari 12";
+}
+
+function renderPlan() {
+  const p = PLAN[view - 1];
+  document.getElementById("phase").textContent = p.phase;
+  const [s, e] = weekRange(view);
+  document.getElementById("weekTitle").textContent = "Minggu " + view + ": " + p.title;
+  const ul = document.getElementById("tasks");
+  ul.innerHTML = "";
+  let n = 0;
+  p.tasks.forEach((t, i) => {
+    const id = "w" + view + "t" + i;
+    const done = !!state.done[id];
+    if (done) n++;
+    const li = document.createElement("li");
+    li.className = "task" + (done ? " is-done" : "");
+    li.innerHTML = '<button class="box" role="checkbox" aria-checked="' + done + '" aria-label="' + esc(t[0]) + '">' + TICK + '</button>' +
+      '<span class="label">' + esc(t[0]) + (t[1] ? '<span class="tag">Pendukung</span>' : '') + '</span>';
+    const toggle = () => { state.done[id] = !state.done[id]; if (!state.done[id]) delete state.done[id]; save(); render(); };
+    li.querySelector(".box").onclick = toggle;
+    li.querySelector(".label").onclick = toggle;
+    ul.appendChild(li);
+  });
+  document.getElementById("taskCount").textContent = n + " dari " + p.tasks.length + " selesai, " + fmtDate(s) + " sampai " + fmtDate(e);
+  const res = document.getElementById("res");
+  res.innerHTML = p.res.length
+    ? "<h3>Bahan belajar</h3>" + p.res.map(r => '<a href="' + r[1] + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a>").join("")
+    : "";
+}
+
+function renderLedger() {
+  document.getElementById("ledgerTitle").textContent = "Jurnal jam minggu " + view;
+  const rows = state.sessions.filter(x => weekOf(x.date) === view).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  const total = rows.reduce((a, x) => a + x.min, 0);
+  const el = document.getElementById("ledger");
+  if (!rows.length) {
+    el.innerHTML = '<p class="empty">Belum ada sesi di minggu ini. Catat sesi pertamamu di atas.</p>';
+  } else {
+    el.innerHTML = "<table><thead><tr><th>Tanggal</th><th>Catatan</th><th class='num'>Jam</th><th></th></tr></thead><tbody>" +
+      rows.map(x => "<tr><td class='when'>" + esc(fmtDate(parse(x.date))) + "</td><td class='note'>" + (esc(x.note) || "<span class='muted'>Belajar</span>") +
+        "</td><td class='num'>" + hrs(x.min) + "</td><td class='num'><button class='del' data-id='" + x.id + "' aria-label='Hapus sesi'>×</button></td></tr>").join("") +
+      "<tr class='total'><td colspan='2'>Total</td><td class='num'><span class='amt'>" + hrs(total) + "</span></td><td></td></tr></tbody></table>";
+    el.querySelectorAll(".del").forEach(b => b.onclick = () => {
+      if (!confirm("Hapus sesi ini?")) return;
+      state.sessions = state.sessions.filter(x => String(x.id) !== b.dataset.id);
+      save(); render();
+    });
+  }
+  const gap = state.target * 60 - total;
+  document.getElementById("balance").innerHTML = "Target " + hrs(state.target * 60) + " jam. " +
+    (gap > 0 ? "<span class='short'>Kurang " + hrs(gap) + " jam.</span>" : "<span class='ok'>Target minggu ini tercapai.</span>");
+}
+
+function renderStats() {
+  const total = state.sessions.reduce((a, x) => a + x.min, 0);
+  const nights = new Set(state.sessions.map(x => x.date)).size;
+  const weeksDone = PLAN.filter((_, i) => weekDone(i + 1)).length;
+  document.getElementById("stats").innerHTML =
+    "<div class='stat'><b>" + hrs(total) + "</b><span>jam belajar</span></div>" +
+    "<div class='stat'><b>" + nights + "</b><span>malam belajar</span></div>" +
+    "<div class='stat'><b>" + weeksDone + "/12</b><span>minggu tuntas</span></div>";
+  const found = {};
+  PLAN.forEach((p, wi) => p.tasks.forEach((t, ti) => { if (t[2]) found[t[2]] = !!state.done["w" + (wi + 1) + "t" + ti]; }));
+  document.getElementById("certs").innerHTML = CERTS.map(c =>
+    "<li><span>Sertifikasi " + c[1] + "</span><span class='" + (found[c[0]] ? "yes'>Lulus" : "no'>Belum") + "</span></li>").join("");
+}
+
+function renderChips() {
+  const el = document.getElementById("chips");
+  el.innerHTML = "";
+  DURS.forEach(m => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = m < 60 ? m + " mnt" : hrs(m) + " jam";
+    b.setAttribute("aria-pressed", m === dur);
+    b.onclick = () => { dur = m; renderChips(); };
+    el.appendChild(b);
+  });
+}
+
+function render() {
+  if (!view) view = currentWeek();
+  renderWeeks(); renderPlan(); renderLedger(); renderStats();
+  document.getElementById("startDate").value = state.start;
+  document.getElementById("target").value = state.target;
+}
+
+document.getElementById("logDate").value = today();
+document.getElementById("logBtn").onclick = () => {
+  const date = document.getElementById("logDate").value || today();
+  const note = document.getElementById("logNote").value.trim();
+  state.sessions.push({ id: Date.now(), date, min: dur, note });
+  save();
+  document.getElementById("logNote").value = "";
+  const w = weekOf(date);
+  if (w >= 1 && w <= 12) view = w;
+  render();
+  const t = document.getElementById("toast");
+  t.textContent = "Sesi " + hrs(dur) + " jam tercatat.";
+  setTimeout(() => { t.textContent = ""; }, 2500);
+};
+document.getElementById("startDate").onchange = e => { if (e.target.value) { state.start = e.target.value; view = null; save(); render(); } };
+document.getElementById("target").onchange = e => { const v = parseFloat(e.target.value); if (v > 0) { state.target = v; save(); render(); } };
+document.getElementById("copyBtn").onclick = async () => {
+  const txt = JSON.stringify(state);
+  try { await navigator.clipboard.writeText(txt); alert("Cadangan tersalin. Tempel dan simpan di Notes."); }
+  catch (e) { document.getElementById("restore").value = txt; alert("Salin teks di kotak pemulihan secara manual."); }
+};
+document.getElementById("restoreBtn").onclick = () => {
+  try {
+    const d = JSON.parse(document.getElementById("restore").value);
+    if (!d.start || !Array.isArray(d.sessions)) throw 0;
+    if (!confirm("Ganti data sekarang dengan data cadangan?")) return;
+    state = { start: d.start, target: d.target || 12, sessions: d.sessions, done: d.done || {} };
+    view = null; save(); render();
+    document.getElementById("restore").value = "";
+    alert("Data berhasil dipulihkan.");
+  } catch (e) { alert("Teks cadangan tidak valid. Pastikan yang ditempel adalah hasil Salin cadangan."); }
+};
+document.getElementById("resetBtn").onclick = () => {
+  if (!confirm("Hapus semua catatan dan centang? Ini tidak bisa dibatalkan.")) return;
+  state = { start: today(), target: 12, sessions: [], done: {} };
+  view = null; save(); render();
+};
+
+renderChips();
+render();
+save();
+if (!canStore) document.getElementById("storeWarn").style.display = "block";
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
